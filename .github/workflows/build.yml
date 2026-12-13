@@ -29,7 +29,7 @@ jobs:
 
     - name: Compile Sketch
       run: |
-        arduino-cli compile --fqbn esp32:esp32:esp32 --export-binaries sketch.ino
+        arduino-cli compile --fqbn esp32:esp32:esp32 --export-binaries esp-flipper.ino
 
     - name: Upload Firmware
       uses: actions/upload-artifact@v4
