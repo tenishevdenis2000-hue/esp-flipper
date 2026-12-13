@@ -1,0 +1,38 @@
+name: Build ESP32 Firmware
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Install Arduino CLI
+      uses: arduino/setup-arduino-cli@v1
+
+    - name: Install ESP32 Core
+      run: |
+        arduino-cli config init
+        arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+        arduino-cli core update-index
+        arduino-cli core install esp32:esp32
+
+    - name: Install Libraries
+      run: |
+        arduino-cli lib install "TFT_eSPI"
+        arduino-cli lib install "IRremoteESP8266"
+
+    - name: Compile Sketch
+      run: |
+        arduino-cli compile --fqbn esp32:esp32:esp32 --export-binaries sketch.ino
+
+    - name: Upload Firmware
+      uses: actions/upload-artifact@v3
+      with:
+        name: ESP32-Firmware
+        path: build/esp32.esp32.esp32/*.bin
